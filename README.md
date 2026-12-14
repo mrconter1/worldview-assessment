@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Worldview Assessment
 
-## Getting Started
+A short web survey with 32 blunt statements about work, people, relationships and life, where you rate how much you agree and can compare your answers with everyone else's.
 
-First, run the development server:
+**Live site: [worldview-assessment.vercel.app](https://worldview-assessment.vercel.app)**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What it does
+
+- Shows 32 statements in random order, each rated on a five-point scale from Strongly Disagree to Strongly Agree.
+- You need to answer every statement, and the submit button unlocks only after 90 seconds.
+- After submitting (with an optional name, otherwise "Anonymous") you see a summary of your answers.
+- The Statistics page shows, for every statement, the mean, standard deviation and answer distribution over all submissions.
+- The browser's `localStorage` keeps the question order, start time and, after submitting, your answers, so returning visitors see their results again.
+
+## Tech
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion. Answers are stored in a PostgreSQL-compatible database (CockroachDB) through `pg`.
+
+## Run locally
+
+1. Create a database with a table `assessment_responses` that has the columns `id`, `name`, `responses` (JSON array of the 32 answers), `cookie_id` and `submitted_at` (both `id` and `submitted_at` should get default values, the insert only sets the other three). There is no schema file in the repo.
+2. Create `.env.local`:
+
+   ```
+   COCKROACH_CONNECTION_STRING=postgresql://user:password@host:26257/database
+   ```
+
+3. Install and start:
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+4. Open http://localhost:3000.
+
+## Layout
+
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+app/page.tsx              the survey and the 32 statements
+app/statistics/page.tsx   statistics page
+app/api/submit/route.ts   POST: stores one submission
+app/api/stats/route.ts    GET: per-statement statistics
+components/               question card, results summary, statistics view
+```
